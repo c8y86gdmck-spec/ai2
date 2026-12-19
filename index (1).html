@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#102b46">
+<title>AI SPORTS LAB</title>
+<style>
+:root{--navy:#102b46;--blue:#176b9a;--mint:#dff5ee;--bg:#f3f6fa;--ink:#172638;--muted:#65758a;--line:#dce4ed;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+header{background:linear-gradient(130deg,#102b46,#176b9a);color:#fff;padding:24px 18px 20px}
+header .eyebrow{font-size:11px;letter-spacing:2px;opacity:.8}h1{font-size:26px;margin:7px 0 5px}header p{margin:0;color:#d8e8f5;font-size:13px;line-height:1.5}
+main{max-width:980px;margin:auto;padding:14px 12px 44px}.notice{background:#fff8e7;border:1px solid #f0d99a;border-radius:12px;padding:12px;font-size:12px;line-height:1.55;margin-bottom:12px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:12px 0}
+nav button{border:1px solid var(--line);background:#fff;border-radius:11px;padding:11px 4px;font-weight:700;font-size:12px;color:var(--muted)}
+nav button.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.panel{display:none}.panel.active{display:block}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:12px;box-shadow:0 3px 12px #152a3b08}
+h2{font-size:18px;margin:0 0 6px}.sub{font-size:12px;color:var(--muted);line-height:1.5;margin:0 0 13px}
+label{display:block;font-size:12px;font-weight:700;margin:10px 0 5px}input,select,textarea{width:100%;border:1px solid #cbd6e2;border-radius:10px;padding:12px;font:inherit;font-size:14px;background:#fff;color:var(--ink)}
+textarea{min-height:80px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}.btn{border:0;border-radius:11px;background:var(--blue);color:#fff;padding:12px 15px;font-weight:700;font-size:14px;cursor:pointer}.btn.secondary{background:#eaf1f7;color:var(--navy)}.btn.dark{background:var(--navy)}.btn:disabled{opacity:.5}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.status{font-size:12px;color:var(--muted);padding:9px;background:#f3f7fa;border-radius:9px;margin-top:9px;line-height:1.5}
+video,canvas{width:100%;border-radius:12px;background:#0b1724;display:block;max-height:440px;object-fit:contain} .videoWrap{position:relative}.videoWrap canvas{position:absolute;inset:0;height:100%;pointer-events:none}
+.metricgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.metric{background:#f2f7fa;border-radius:11px;padding:11px}.metric small{display:block;color:var(--muted);font-size:10px}.metric strong{font-size:22px;color:var(--navy)}
+.result{white-space:pre-wrap;background:#f5f8fb;border-radius:11px;padding:13px;font-size:13px;line-height:1.7;margin-top:12px}
+.list{padding-left:18px;font-size:13px;line-height:1.7}.tag{display:inline-block;background:var(--mint);color:#12634b;border-radius:20px;padding:4px 8px;font-size:10px;font-weight:700}
+footer{text-align:center;color:#7c8998;font-size:11px;padding:10px}
+@media(min-width:700px){main{padding:22px 20px 60px}header{padding:30px max(calc((100vw - 940px)/2),22px)}nav button{font-size:14px}.card{padding:20px}}
+@media(max-width:390px){nav button{font-size:10px;padding:10px 2px}.row{grid-template-columns:1fr}.metric strong{font-size:19px}}
+</style>
+</head>
+<body>
+<header><div class="eyebrow">SMART PHYSICAL EDUCATION PLATFORM</div><h1>🏃 AI SPORTS LAB</h1><p>움직임을 분석하고 · 새로운 게임을 만들고 · 나의 성장을 기록하는 체육교육 실험실</p></header>
+<main>
+<div class="notice"><b>사용 전 확인</b><br>동작 분석은 인터넷 연결과 카메라 권한이 필요합니다. 카메라 기능은 HTTPS 환경에서 사용하세요. 영상과 기록은 서버로 전송되지 않고 현재 기기의 브라우저 안에서 처리·저장됩니다. 이 프로그램은 교육용 보조 도구이며 신체 능력이나 부상 위험을 진단하지 않습니다.</div>
+<nav>
+<button class="active" data-tab="motion">① 동작 분석</button><button data-tab="game">② 게임 생성</button><button data-tab="growth">③ 성장 기록</button><button data-tab="teacher">④ 교사 모드</button>
+</nav>
+
+<section id="motion" class="panel active">
+<div class="card">
+<h2>AI MOTION · 스쿼트 분석</h2><p class="sub">MediaPipe Pose Landmarker가 영상 속 관절 위치를 추정합니다. 우선 옆모습 스쿼트 분석으로 시작합니다.</p>
+<label>분석 방식</label><select id="sourceMode"><option value="file">촬영된 영상 파일 업로드</option><option value="camera">기기 카메라 사용</option></select>
+<div id="fileArea"><label>운동 영상 선택</label><input type="file" id="videoFile" accept="video/*"></div>
+<div id="cameraArea" style="display:none"><div class="actions"><button class="btn" id="startCamera">카메라 시작</button><button class="btn secondary" id="stopCamera">카메라 종료</button></div></div>
+<div class="videoWrap" style="margin-top:12px"><video id="video" playsinline controls></video><canvas id="overlay"></canvas></div>
+<div class="actions"><button class="btn" id="analyzeBtn">AI 분석 시작</button><button class="btn secondary" id="resetMotion">초기화</button></div>
+<div id="motionStatus" class="status">영상을 선택한 뒤 분석을 시작하세요. 가능하면 전신이 보이는 옆모습 영상을 사용하세요.</div>
+<div class="metricgrid"><div class="metric"><small>측정 반복 횟수</small><strong id="reps">0</strong></div><div class="metric"><small>최근 무릎 각도</small><strong id="angle">—°</strong></div><div class="metric"><small>분석 프레임</small><strong id="frames">0</strong></div></div>
+<div id="motionFeedback" class="result">분석 결과가 여기에 표시됩니다.</div>
+<div class="actions"><button class="btn dark" id="saveMotion">이 기록 저장</button></div>
+</div>
+<div class="card"><h2>분석 안내</h2><ul class="list"><li>카메라와 몸 전체가 화면에 나오도록 약 2~3m 거리를 둡니다.</li><li>옆모습 촬영을 권장하며, 무릎·엉덩이·발목이 가려지지 않아야 합니다.</li><li>반복 횟수는 무릎 각도 변화에 기반한 간이 추정치입니다. 실제 운동 평가를 대체하지 않습니다.</li><li>분석 중 영상은 이 브라우저에서 처리됩니다. 별도 업로드 서버는 없습니다.</li></ul></div>
+</section>
+
+<section id="game" class="panel">
+<div class="card"><h2>AI GAME · 체육 게임 생성기</h2><p class="sub">수업 조건을 입력하면 규칙 기반 생성 엔진이 조건에 맞는 활동 아이디어를 조합합니다. 생성된 게임은 교사가 안전성과 적합성을 확인한 뒤 사용하세요.</p>
+<div class="row"><div><label>참여 인원</label><input id="players" type="number" min="4" max="60" value="24"></div><div><label>수업 시간(분)</label><input id="minutes" type="number" min="5" max="90" value="20"></div></div>
+<div class="row"><div><label>장소</label><select id="place"><option>학교 체육관</option><option>운동장</option><option>교실</option><option>좁은 실내 공간</option></select></div><div><label>운동 목표</label><select id="goal"><option>협동심</option><option>순발력</option><option>민첩성</option><option>균형감각</option><option>심폐지구력</option><option>공간 인지</option></select></div></div>
+<label>사용 가능한 준비물</label><input id="equipment" value="공, 라바콘, 후프" placeholder="예: 공, 줄넘기, 라바콘">
+<label>학생 수준</label><select id="level"><option>수준이 다양한 학급</option><option>초급</option><option>중급</option><option>상급</option></select>
+<label>추가 요청(선택)</label><textarea id="extra" placeholder="예: 탈락자 없이 모두 참여하고 싶어요."></textarea>
+<div class="actions"><button class="btn" id="makeGame">게임 생성하기</button><button class="btn secondary" id="copyGame">결과 복사</button></div>
+<div id="gameResult" class="result">조건을 입력하고 생성하기를 누르세요.</div>
+</div></section>
+
+<section id="growth" class="panel">
+<div class="card"><h2>MY GROWTH · 나의 성장 기록</h2><p class="sub">운동 분석 결과를 저장하거나 다른 운동 기록을 직접 추가할 수 있습니다. 데이터는 이 기기의 브라우저 저장소에 보관됩니다.</p>
+<div class="row"><div><label>학생 별칭(실명 대신 권장)</label><input id="studentName" maxlength="20" placeholder="예: 학생 A"></div><div><label>운동 종목</label><select id="activity"><option>스쿼트</option><option>런지</option><option>팔 벌려 뛰기</option><option>기타</option></select></div></div>
+<div class="row"><div><label>수행 횟수</label><input id="countInput" type="number" min="0" max="500" value="10"></div><div><label>메모</label><input id="noteInput" placeholder="예: 자세에 집중"></div></div>
+<div class="actions"><button class="btn" id="addRecord">기록 추가</button><button class="btn secondary" id="exportCsv">CSV 내려받기</button><button class="btn secondary" id="clearRecords">전체 기록 삭제</button></div>
+<div class="metricgrid"><div class="metric"><small>누적 기록</small><strong id="totalRecords">0</strong></div><div class="metric"><small>최근 수행</small><strong id="latestCount">—</strong></div><div class="metric"><small>최고 수행</small><strong id="bestCount">—</strong></div></div>
+<div id="growthResult" class="result">저장된 기록이 없습니다.</div>
+</div></section>
+
+<section id="teacher" class="panel">
+<div class="card"><h2>TEACHER MODE · 수업 설계 도우미</h2><p class="sub">학급 조건에 맞춰 수업 흐름, 수준별 변형, 관찰 평가 기준 초안을 생성합니다.</p>
+<div class="row"><div><label>대상 학년</label><select id="grade"><option>초등학교 고학년</option><option>중학교</option><option>고등학교</option><option>대학교</option></select></div><div><label>학급 인원</label><input id="classSize" type="number" value="25" min="1" max="60"></div></div>
+<div class="row"><div><label>수업 시간</label><select id="classTime"><option>45분</option><option>50분</option><option>60분</option><option>90분</option></select></div><div><label>수업 주제</label><select id="classTopic"><option>협동형 게임</option><option>기초 체력</option><option>농구 기초</option><option>배구 기초</option><option>축구 기초</option><option>건강 체력</option></select></div></div>
+<label>수업에서 고려할 점</label><textarea id="classNeeds" placeholder="예: 운동 경험 차이가 크며, 모든 학생이 참여해야 함"></textarea>
+<div class="actions"><button class="btn" id="makeLesson">수업안 생성</button><button class="btn secondary" id="copyLesson">결과 복사</button></div>
+<div id="lessonResult" class="result">수업 조건을 입력하고 생성하기를 누르세요.</div>
+</div></section>
+<footer>AI SPORTS LAB · 교육용 프로토타입 v1.0 · 분석 결과는 참고용입니다.</footer>
+</main>
+<script type="module">
+const $=id=>document.getElementById(id);
+const tabs=document.querySelectorAll('nav button');
+tabs.forEach(b=>b.addEventListener('click',()=>{tabs.forEach(x=>x.classList.remove('active'));document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active')}));
+let poseLandmarker=null, running=false, cameraStream=null, repCount=0, frameCount=0, lastState='up', lastAngle=null, lastFeedback='', lastSaved=null;
+const video=$('video'), canvas=$('overlay'), ctx=canvas.getContext('2d');
+$('sourceMode').addEventListener('change',e=>{const cam=e.target.value==='camera';$('cameraArea').style.display=cam?'block':'none';$('fileArea').style.display=cam?'none':'block'});
+$('videoFile').addEventListener('change',e=>{const f=e.target.files?.[0];if(f){video.src=URL.createObjectURL(f);video.load();$('motionStatus').textContent='영상이 준비되었습니다. AI 분석 시작을 누르세요.'}});
+async function loadPose(){
+ if(poseLandmarker)return poseLandmarker;
+ $('motionStatus').textContent='AI 자세 분석 모델을 불러오는 중입니다. 첫 실행은 인터넷 상태에 따라 시간이 걸릴 수 있습니다.';
+ const {PoseLandmarker,FilesetResolver}=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14');
+ const vision=await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+ const model='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+ try {
+  poseLandmarker=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:model,delegate:'GPU'},runningMode:'VIDEO',numPoses:1});
+ } catch(gpuError) {
+  poseLandmarker=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:model,delegate:'CPU'},runningMode:'VIDEO',numPoses:1});
+ }
+ return poseLandmarker;
+}
+function angle(a,b,c){const ab=[a.x-b.x,a.y-b.y],cb=[c.x-b.x,c.y-b.y];let d=(ab[0]*cb[0]+ab[1]*cb[1])/(Math.hypot(...ab)*Math.hypot(...cb));return Math.acos(Math.max(-1,Math.min(1,d)))*180/Math.PI}
+function drawPose(lm){
+ const w=video.videoWidth,h=video.videoHeight;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+ ctx.clearRect(0,0,w,h);const links=[[11,13],[13,15],[12,14],[14,16],[11,12],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
+ ctx.lineWidth=Math.max(3,w/180);ctx.strokeStyle='#45e0b1';links.forEach(([a,b])=>{if(lm[a].visibility>.4&&lm[b].visibility>.4){ctx.beginPath();ctx.moveTo(lm[a].x*w,lm[a].y*h);ctx.lineTo(lm[b].x*w,lm[b].y*h);ctx.stroke()}});
+ ctx.fillStyle='#ffcc4d';lm.forEach(p=>{if(p.visibility>.4){ctx.beginPath();ctx.arc(p.x*w,p.y*h,Math.max(3,w/120),0,Math.PI*2);ctx.fill()}});
+}
+function processResult(res){
+ if(!res.landmarks?.length)return;
+ const lm=res.landmarks[0];drawPose(lm);
+ // Choose the more visible side; use left side by default and fall back to right.
+ let ids=[23,25,27];if(Math.min(...ids.map(i=>lm[i].visibility??0))<.45)ids=[24,26,28];
+ const pts=ids.map(i=>lm[i]);if(pts.some(p=>(p.visibility??0)<.45))return;
+ const a=angle(pts[0],pts[1],pts[2]);lastAngle=Math.round(a);frameCount++;$('angle').textContent=lastAngle+'°';$('frames').textContent=frameCount;
+ // Approximate squat state machine. Standing -> bottom -> standing counts one repetition.
+ if(a>155)lastState='up';
+ if(a<105&&lastState==='up'){lastState='down';}
+ else if(a>155&&lastState==='down'){repCount++;lastState='up';$('reps').textContent=repCount;}
+ lastFeedback=a<105?'무릎 굽힘 구간이 감지되었습니다. 무릎과 발끝 방향이 자연스럽게 유지되는지 확인하세요.':a>155?'서 있는 자세 구간입니다. 다음 반복에서 몸통의 안정성을 확인하세요.':'동작 진행 중입니다. 무릎과 발목이 화면에 잘 보이도록 유지하세요.';
+ $('motionFeedback').textContent=`현재 무릎 각도(간이 추정): ${lastAngle}°\n측정 반복 횟수: ${repCount}회\n\n관찰 안내: ${lastFeedback}\n\n주의: 단일 카메라 영상의 2차원 좌표를 이용한 참고값이며, 정확한 자세 판정이나 의학적 평가가 아닙니다.`;
+}
+let rafId=null;
+async function analyzeLoop(){
+ if(!running)return;
+ if(video.readyState>=2){
+  try{const r=poseLandmarker.detectForVideo(video,performance.now());processResult(r)}catch(e){$('motionStatus').textContent='분석 중 오류: '+e.message;running=false;return}
+ }
+ if(!video.paused&&!video.ended)rafId=requestAnimationFrame(analyzeLoop);else running=false;
+}
+$('analyzeBtn').addEventListener('click',async()=>{
+ try{await loadPose();if(!video.srcObject&&!video.src){$('motionStatus').textContent='먼저 영상을 선택하거나 카메라를 시작하세요.';return}
+ if(video.paused)await video.play();running=true;$('motionStatus').textContent='AI가 영상의 관절 위치를 분석하고 있습니다.';analyzeLoop();
+ video.onended=()=>{running=false;$('motionStatus').textContent='영상 분석이 완료되었습니다.'};
+ }catch(e){$('motionStatus').textContent='모델 실행에 실패했습니다. 인터넷 연결을 확인하고 페이지를 새로고침하세요. ('+e.message+')'}
+});
+$('startCamera').addEventListener('click',async()=>{try{cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});video.srcObject=cameraStream;video.controls=false;await video.play();$('motionStatus').textContent='카메라가 켜졌습니다. AI 분석 시작을 누르세요.'}catch(e){$('motionStatus').textContent='카메라를 시작할 수 없습니다. 브라우저 권한과 HTTPS 연결을 확인하세요. '+e.message}});
+$('stopCamera').addEventListener('click',()=>{running=false;if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;video.pause();video.srcObject=null;$('motionStatus').textContent='카메라를 종료했습니다.'});
+$('resetMotion').addEventListener('click',()=>{running=false;repCount=0;frameCount=0;lastState='up';lastAngle=null;$('reps').textContent='0';$('frames').textContent='0';$('angle').textContent='—°';$('motionFeedback').textContent='분석 결과가 초기화되었습니다.';ctx.clearRect(0,0,canvas.width,canvas.height)});
+$('saveMotion').addEventListener('click',()=>{if(!repCount){$('motionStatus').textContent='저장할 반복 횟수가 없습니다. 먼저 분석을 진행하세요.';return}addRecord('스쿼트',repCount,'AI 동작 분석에서 저장');$('motionStatus').textContent='성장 기록에 저장했습니다.'});
+
+function safeNum(id,min,max,def){let n=Number($(id).value);return Number.isFinite(n)?Math.max(min,Math.min(max,n)):def}
+function generateGame(){
+ const n=safeNum('players',4,60,24), mins=safeNum('minutes',5,90,20), place=$('place').value, goal=$('goal').value, eq=$('equipment').value||'운동 도구 없음',level=$('level').value,extra=$('extra').value;
+ const games={
+ '협동심':{name:'에너지 전달 릴레이',skill:'협동·의사소통',steps:['팀원들이 정해진 구역 안에서 공을 전달해 목표 지점까지 이동합니다.','공을 가진 학생은 이동할 수 없고, 팀원에게 패스해야 합니다.','팀원 전원이 한 번 이상 공을 전달해야 점수를 얻습니다.'],adapt:'초급은 이동 거리를 줄이고 공을 큰 것으로 바꿉니다. 도전 과제는 약한 손 패스 또는 이동 경로 추가입니다.'},
+ '순발력':{name:'컬러 신호 미션',skill:'반응·순발력',steps:['교사가 색깔이나 번호 신호를 제시합니다.','학생은 신호에 맞는 표시 지점으로 이동하거나 정해진 동작을 수행합니다.','개인 기록보다 정확한 반응과 안전한 방향 전환에 점수를 줍니다.'],adapt:'초급은 신호 수를 줄이고 반응 시간을 넉넉히 줍니다. 상급은 두 단계 신호를 조합합니다.'},
+ '민첩성':{name:'콘 코스 탐험대',skill:'방향 전환·민첩성',steps:['라바콘으로 짧고 넓은 이동 코스를 만듭니다.','학생은 지정된 순서에 따라 이동하되 앞사람과 충분한 간격을 둡니다.','코스 완주 후 팀원이 서로 피드백을 나눕니다.'],adapt:'초급은 콘 간격과 코스 길이를 줄입니다. 상급은 이동 방향과 수행 과제를 추가합니다.'},
+ '균형감각':{name:'밸런스 아일랜드',skill:'정적·동적 균형',steps:['후프나 바닥 표시를 안전한 간격으로 배치합니다.','학생은 한 지점에서 균형 과제를 수행한 뒤 다음 지점으로 이동합니다.','팀원은 안전한 자세와 집중을 관찰해 격려합니다.'],adapt:'초급은 양발 지지와 짧은 유지 시간으로 시작합니다. 불안정한 도구 위 동작은 사용하지 않습니다.'},
+ '심폐지구력':{name:'팀워크 페이스 챌린지',skill:'지속 운동·자기 조절',steps:['학생이 대화 가능한 수준의 편안한 속도로 정해진 구간을 순환합니다.','팀은 정해진 시간 동안 모두가 지속적으로 참여하도록 서로 격려합니다.','속도 경쟁보다 일정한 페이스와 자기 조절을 평가합니다.'],adapt:'학생은 걷기와 가벼운 달리기 중 선택할 수 있습니다. 휴식 구역과 수분 섭취 시간을 제공합니다.'},
+ '공간 인지':{name:'빈 공간 찾기 미션',skill:'공간 인식·의사결정',steps:['체육관에 여러 안전 구역을 표시합니다.','학생들은 서로 부딪히지 않도록 빈 공간을 찾아 이동합니다.','교사의 신호에 따라 구역을 바꾸며 주변을 살핍니다.'],adapt:'초급은 이동 속도를 낮추고 구역 수를 늘립니다. 상급은 공 전달 등 과제를 추가합니다.'}
+ };
+ const g=games[goal];
+ const teams=Math.min(6,Math.max(2,Math.ceil(n/5)));
+ const result=`[${g.name}]\n운동 목표: ${goal} / 핵심 역량: ${g.skill}\n대상: ${n}명 · 장소: ${place} · 시간: ${mins}분\n준비물: ${eq}\n권장 편성: ${teams}개 팀(팀별 인원은 학급 규모에 맞게 조정)\n\n진행 방법\n${g.steps.map((s,i)=>(i+1)+'. '+s).join('\n')}\n\n수준별 조정\n${g.adapt}\n\n시간 구성\n준비·안전 안내 3분 → 핵심 활동 ${Math.max(3,mins-8)}분 → 정리 및 성찰 5분\n\n관찰 평가 기준\n① 참여와 협력 ② 목표 움직임 수행 ③ 규칙 준수와 안전 행동\n\n안전 확인\n활동 전 바닥·도구 상태를 확인하고 충돌 가능성이 있는 동선을 분리합니다. 통증·어지럼증이 있으면 즉시 중단하고 교사에게 알립니다. 학생의 건강 상태와 공간에 따라 활동을 수정하세요.\n\n추가 요청 반영: ${extra||'별도 요청 없음'}\n\n※ 자동 생성된 수업 아이디어 초안입니다. 실제 적용 전 교사가 학년, 공간, 학생 특성, 안전성을 검토해야 합니다.`;
+ $('gameResult').textContent=result;
+}
+$('makeGame').addEventListener('click',generateGame);
+$('copyGame').addEventListener('click',()=>copyText($('gameResult').textContent));
+function getRecords(){try{return JSON.parse(localStorage.getItem('asl_records')||'[]')}catch{return []}}
+function setRecords(r){localStorage.setItem('asl_records',JSON.stringify(r));renderGrowth()}
+function addRecord(activity,count,note){const r=getRecords();r.push({date:new Date().toLocaleString('ko-KR'),name:$('studentName').value.trim()||'학생',activity,count:Number(count),note:note||''});setRecords(r)}
+$('addRecord').addEventListener('click',()=>{const c=safeNum('countInput',0,500,0);addRecord($('activity').value,c,$('noteInput').value);$('noteInput').value=''});
+function renderGrowth(){const r=getRecords();$('totalRecords').textContent=r.length;$('latestCount').textContent=r.length?r[r.length-1].count+'회':'—';$('bestCount').textContent=r.length?Math.max(...r.map(x=>x.count))+'회':'—';$('growthResult').textContent=r.length?r.slice().reverse().map(x=>`${x.date} · ${x.name} · ${x.activity} ${x.count}회 ${x.note?'· '+x.note:''}`).join('\n'):'저장된 기록이 없습니다.'}
+$('clearRecords').addEventListener('click',()=>{if(confirm('이 기기에 저장된 모든 운동 기록을 삭제할까요?')){localStorage.removeItem('asl_records');renderGrowth()}});
+$('exportCsv').addEventListener('click',()=>{const r=getRecords();if(!r.length){alert('내보낼 기록이 없습니다.');return}const csv='\uFEFF날짜,별칭,종목,횟수,메모\n'+r.map(x=>[x.date,x.name,x.activity,x.count,x.note].map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n');download('ai_sports_lab_records.csv',csv,'text/csv;charset=utf-8')});
+function download(name,data,type){const a=document.createElement('a');const u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+function copyText(t){if(navigator.clipboard?.writeText)navigator.clipboard.writeText(t).then(()=>alert('복사했습니다.')).catch(()=>alert('텍스트를 길게 눌러 복사하세요.'));else alert('텍스트를 길게 눌러 복사하세요.')}
+$('makeLesson').addEventListener('click',()=>{
+ const grade=$('grade').value,n=safeNum('classSize',1,60,25),time=$('classTime').value,topic=$('classTopic').value,needs=$('classNeeds').value;
+ const out=`[${grade} 체육수업 설계안]\n주제: ${topic}\n대상: ${n}명 · 수업 시간: ${time}\n고려 사항: ${needs||'수준 차이를 고려한 참여 중심 수업'}\n\n1. 수업 목표\n- 학생이 ${topic} 활동의 기본 원리와 규칙을 이해한다.\n- 자신의 수준에 맞는 과제에 참여하고 안전 수칙을 지킨다.\n- 동료와 협력하고 활동 후 자신의 수행을 성찰한다.\n\n2. 수업 흐름(50분 기준 예시)\n- 도입 5분: 출석, 목표 안내, 공간·도구 안전 점검\n- 준비 8분: 동적 준비운동과 기초 움직임 연습\n- 전개 27분: 기본 과제 → 수준별 선택 과제 → 소그룹 협력 활동\n- 정리 10분: 정리운동, 자기평가, 다음 차시 안내\n※ 선택한 수업 시간에 맞춰 교사가 각 단계 시간을 조정합니다.\n\n3. 수준별 과제\n- 기초: 거리·속도·반복량을 낮추고 규칙을 단순화\n- 표준: 기본 규칙과 목표 동작 수행\n- 도전: 의사결정·협력 요소 또는 복합 과제 추가\n\n4. 관찰 평가 초안(각 1~4수준)\n- 참여: 활동에 지속적으로 참여하고 자신의 목표를 설정하는가?\n- 수행 과정: 배운 움직임과 전략을 적용하려 노력하는가?\n- 협력: 동료를 존중하고 역할을 나누는가?\n- 안전: 규칙과 공간·도구 안전 수칙을 지키는가?\n\n5. 안전 및 포용성\n- 경쟁에서 탈락하는 학생이 없도록 과제를 선택형으로 운영합니다.\n- 학생의 건강·장애·운동 경험을 고려해 대체 활동을 제공합니다.\n- 통증이나 이상 증상이 있으면 활동을 중단하고 교사에게 알리도록 안내합니다.\n\n※ 생성된 내용은 수업안 초안입니다. 실제 교육과정 성취기준, 학급 특성, 학교 안전 지침에 맞게 교사가 수정해야 합니다.`;
+ $('lessonResult').textContent=out;
+});
+$('copyLesson').addEventListener('click',()=>copyText($('lessonResult').textContent));
+renderGrowth();
+</script>
+</body></html>
